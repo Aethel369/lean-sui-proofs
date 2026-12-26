@@ -1,0 +1,6 @@
+[package]
+name = "proofs"
+edition = "2024"
+
+[addresses]
+proofs = "0x0"
