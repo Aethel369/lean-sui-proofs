@@ -49,9 +49,21 @@ lake env lean Proof/Axioms.lean
 
 `Program.rewardCoin_ok` proves what the kit models today of the block's first command (`SplitCoins` of the
 reward): the new coin holds exactly the reward, the gas coin keeps the rest, and the block mints and burns no
-coins. The `MoveCall` commands of `bounty` (`create`, `submit`, `accept`, `refund`) move the reward between an
-input coin and a `Balance<SUI>` inside a shared object; proving them needs `Balance<SUI>` as a typed field in
-`Kit` and a `RefinesModule` proof over the opcodes of `coin::take`, which the roadmap lists.
+coins.
+
+`Program.accept` is the Move code of `accept` read operation by operation (`assert_open_and_owner`, the index
+check, the author, `pay_out`, `winner := some author`), and its theorems state the refinement:
+
+* `accept_post` — success: caller is the owner, bounty open, `index` names a submission whose author is paid, the
+  reward is emptied, the winner is set, every other field unchanged;
+* `accept_not_owner`, `accept_closed`, `accept_bad_index` — the abort codes 4, 6, 5 of the Move code;
+* `accept_twice` — a second accept aborts with 6;
+* `accept_money` — the amount paid is exactly the reward the object's balance held.
+
+[`REFINEMENT.md`](REFINEMENT.md) lists what the bytecode-level `RefinesModule` proof of `accept` still needs: the
+44 instructions of `accept` + 32 of `assert_open_and_owner` + 13 of `pay_out` use `Call` (local and cross-module),
+`BrFalse`/`Branch`, `Lt`/`Eq`/`Not`, `Abort`, `VecLen`/`VecImmBorrow`, `Pack`, `FreezeRef` and typed fields
+(`Option<address>`, `vector<Submission>`, `Balance<SUI>`).
 
 ## License
 
